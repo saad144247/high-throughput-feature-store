@@ -32,7 +32,7 @@ FeatureTransformer (feature_store/transformations.py)
                ├── POST /v1/features/compute
                ├── GET  /v1/features/{entity_id}
                └── SkewValidator (Parquet vs. Online Store parity report)
-
+```
 Project Structure
 ```
 high-throughput-feature-store/
