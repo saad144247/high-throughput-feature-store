@@ -1,0 +1,26 @@
+[feature_store]
+feature_set = "user_activity_v1"
+entity_key = "entity_id"
+timestamp_key = "event_timestamp"
+
+[offline]
+parquet_dir = "data/offline_parquet"
+compression = "snappy"
+
+[online]
+# Use "sqlite:///data/online_features.db" for local zero-config runs
+# or "postgresql://user:password@localhost:5432/feature_store" for PostgreSQL.
+dsn = "sqlite:///data/online_features.db"
+table_name = "online_features"
+
+[transformations]
+imputation_strategy = "mean"       # mean | median | constant | forward_fill
+imputation_constant = 0.0
+rolling_window_seconds = 3600
+rolling_agg = "sum"                # sum | mean | min | max | count
+hash_num_buckets = 1024
+hash_seed = 11400714819323198485
+
+[skew_validation]
+abs_tolerance = 1e-6
+rel_tolerance = 1e-5

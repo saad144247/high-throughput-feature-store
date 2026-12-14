@@ -1,0 +1,19 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyd
+.pytest_cache/
+
+# Rust / Maturin build artifacts
+/target/
+feature_store/*.so
+feature_store/*.pyd
+*.egg-info/
+dist/
+build/
+
+# Local data stores & env
+/data/
+.env
