@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Feature Store & Skew Validator</title>
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;background:#0b1020;color:#e5e7eb;margin:0;padding:32px}
+ .wrap{max-width:920px;margin:0 auto}
+ .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:20px}
+ .card{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:18px}
+ input,button{width:100%;padding:10px;margin-top:8px;border-radius:8px;border:1px solid #374151;background:#0f172a;color:#f9fafb;box-sizing:border-box}
+ button{background:#2563eb;border:none;font-weight:600;cursor:pointer;margin-top:12px}
+ pre{background:#090d16;padding:12px;border-radius:8px;overflow:auto;font-size:12px;color:#93c5fd}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Feature Store & Skew Validator</h1>
+  <p>Online/Offline feature parity check and real-time feature vector computation.</p>
+  <div class="grid">
+    <div class="card">
+      <h3>Compute Feature Vector</h3>
+      <label>Entity ID <input id="eid" value="user_101" /></label>
+      <label>Amount <input id="amt" type="number" step="any" value="49.5" /></label>
+      <label>Category <input id="cat" value="checkout" /></label>
+      <button onclick="runCompute()">Compute Features</button>
+      <pre id="out1">Ready</pre>
+    </div>
+    <div class="card">
+      <h3>Validate Offline vs Online Skew</h3>
+      <label>Offline Values (comma separated) <input id="offv" value="10, 25.5, 49.5" /></label>
+      <label>Online Values (comma separated) <input id="onlv" value="10, 25.5, 49.5" /></label>
+      <button onclick="runSkew()">Validate Skew</button>
+      <pre id="out2">Ready</pre>
+    </div>
+  </div>
+</div>
+<script>
+async function runCompute(){
+  const res = await fetch("/api/features/compute",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({entity_id:eid.value,event_timestamp:Math.floor(Date.now()/1000),amount:Number(amt.value),category:cat.value,rolling_sum:Number(amt.value)*2})});
+  out1.textContent = JSON.stringify(await res.json(), null, 2);
+}
+async function runSkew(){
+  const offline_values = offv.value.split(",").map(x=>Number(x.trim())).filter(x=>!Number.isNaN(x));
+  const online_values = onlv.value.split(",").map(x=>Number(x.trim())).filter(x=>!Number.isNaN(x));
+  const res = await fetch("/api/skew/validate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({offline_values,online_values})});
+  out2.textContent = JSON.stringify(await res.json(), null, 2);
+}
+</script>
+</body>
+</html>
